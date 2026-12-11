@@ -156,10 +156,10 @@ async function wouldCreateCycle(env: AppEnv["Bindings"], id: number | null, pare
   return false;
 }
 
-async function validateParent(env: AppEnv["Bindings"], id: number | null, parentId: number | null): Promise<SaveResult | null> {
+async function validateParent(env: AppEnv["Bindings"], id: number | null, parentId: number | null, actor?: PageActor): Promise<SaveResult | null> {
   if (parentId == null) return null;
   const db = database(env);
-  const parent = (await db.select({ id: entry.id, type: entry.type }).from(entry).where(eq(entry.id, parentId)).limit(1))[0] ?? null;
+  const parent = (await db.select({ id: entry.id, type: entry.type }).from(entry).where(whereId(parentId, actor)).limit(1))[0] ?? null;
   if (!parent || parent.type !== PAGE_TYPE) return { ok: false, reason: "invalid-parent" };
   if (await wouldCreateCycle(env, id, parentId)) return { ok: false, reason: "cycle" };
   return null;
@@ -220,11 +220,11 @@ export async function findPageBySlug(env: AppEnv["Bindings"], slug: string): Pro
   return { ...p, termIds: await getAssignedTermIds(env, PAGE_TYPE, String(p.id)) };
 }
 
-export async function createPage(env: AppEnv["Bindings"], input: PageInput, authorId?: string): Promise<SaveResult> {
+export async function createPage(env: AppEnv["Bindings"], input: PageInput, actor: PageActor): Promise<SaveResult> {
   const db = database(env);
   const now = new Date();
   const parentId = normalizeParentId(input.parentId) ?? null;
-  const parentError = await validateParent(env, null, parentId);
+  const parentError = await validateParent(env, null, parentId, actor);
   if (parentError) return parentError;
   try {
     const created = await db
@@ -244,7 +244,7 @@ export async function createPage(env: AppEnv["Bindings"], input: PageInput, auth
         ogImageId: input.ogImageId ?? null,
         createdAt: input.createdAt ?? now,
         modifiedAt: input.modifiedAt ?? now,
-        authorId: authorId ?? null,
+        authorId: actor.id,
         data: JSON.stringify({ body: input.content ?? "" }),
       } as any)
       .returning();
@@ -258,7 +258,7 @@ export async function createPage(env: AppEnv["Bindings"], input: PageInput, auth
         entryType: PAGE_TYPE,
         entryId: row.id,
         snapshot: JSON.stringify({ ...withTerms, type: PAGE_TYPE, data: parseData(row.data) }),
-        authorId: authorId ?? null,
+        authorId: actor.id,
       } as any);
       await pruneEntryRevisions(env, PAGE_TYPE, row.id);
     } catch {}
@@ -274,7 +274,7 @@ export async function updatePage(env: AppEnv["Bindings"], id: number, input: Pag
   if (!existing) return { ok: false, reason: "slug-taken" };
   const parentIdNorm = normalizeParentId(input.parentId);
   const resolvedParentId = parentIdNorm === undefined ? (existing.parentId ?? null) : parentIdNorm;
-  const parentError = await validateParent(env, id, resolvedParentId);
+  const parentError = await validateParent(env, id, resolvedParentId, actor);
   if (parentError) return parentError;
   const weight = normalizeWeight(input.weight);
   try {
@@ -322,7 +322,7 @@ export async function deletePage(env: AppEnv["Bindings"], id: number, actor?: Pa
   const db = database(env);
   const existing = (await db.select({ parentId: entry.parentId }).from(entry).where(whereId(id, actor)).limit(1))[0] ?? null;
   if (!existing) return false;
-  await db.update(entry).set({ parentId: existing.parentId ?? null }).where(and(eq(entry.type, PAGE_TYPE), eq(entry.parentId, id)));
+  await db.update(entry).set({ parentId: existing.parentId ?? null }).where(and(eq(entry.type, PAGE_TYPE), eq(entry.parentId, id), scope(actor)));
   const deleted = await db.delete(entry).where(whereId(id, actor)).returning();
   if (deleted.length > 0) {
     await setAssignedTermIds(env, PAGE_TYPE, String(id), []);

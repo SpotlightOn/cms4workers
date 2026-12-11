@@ -1,6 +1,7 @@
 import { env, SELF } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createD1Auth } from "../src/lib/auth/d1";
+import { maxMediaUploadBytes } from "../src/web/admin/media/backend";
 
 const password = "correct horse battery staple";
 
@@ -84,7 +85,10 @@ describe("the media library", () => {
 
     const file = await get(stored.url, false);
     expect(file.status).toBe(200);
-    expect(file.headers.get("content-type")).toContain("text/plain");
+    expect(file.headers.get("content-type")).toBe("application/octet-stream");
+    expect(file.headers.get("content-disposition")).toBe("attachment");
+    expect(file.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(file.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
     expect(await file.text()).toBe("Hello media");
 
     const page = await get("/admin");
@@ -183,5 +187,38 @@ describe("the media library", () => {
       redirect: "manual",
     });
     expect(missing.status).toBe(404);
+  });
+
+  it("refuses an upload above the size limit", async () => {
+    const big = await upload("x".repeat(maxMediaUploadBytes + 1), "big.png", "image/png");
+    expect(big.status).toBe(413);
+  });
+
+  it("never serves an uploaded document as active content", async () => {
+    const htmlUpload = await upload("<script>alert(1)</script>", "evil.html", "text/html");
+    expect(htmlUpload.status).toBe(200);
+    const htmlFile = (await htmlUpload.json()) as { id: string; url: string };
+
+    const htmlServed = await get(htmlFile.url, false);
+    expect(htmlServed.status).toBe(200);
+    expect(htmlServed.headers.get("content-type")).toBe("application/octet-stream");
+    expect(htmlServed.headers.get("content-disposition")).toBe("attachment");
+    expect(htmlServed.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(htmlServed.headers.get("content-security-policy")).toContain("sandbox");
+
+    const imageUpload = await upload("png bytes", "picture.png", "image/png");
+    const imageFile = (await imageUpload.json()) as { id: string; url: string };
+    const imageServed = await get(imageFile.url, false);
+    expect(imageServed.headers.get("content-type")).toBe("image/png");
+    expect(imageServed.headers.get("content-disposition")).toBe("inline");
+
+    for (const id of [htmlFile.id, imageFile.id]) {
+      const deleted = await SELF.fetch(`http://example.com/api/media/${id}`, {
+        method: "DELETE",
+        headers: { cookie },
+        redirect: "manual",
+      });
+      expect(deleted.status).toBe(200);
+    }
   });
 });

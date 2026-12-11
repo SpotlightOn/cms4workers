@@ -238,6 +238,17 @@ describe("auth", () => {
     expect(body).toContain('href="/admin"');
   });
 
+  it("limits the resend of the confirmation code", async () => {
+    await register("Rate Limited", "rate-limited@example.com");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await post("/verify/resend", { email: "rate-limited@example.com" });
+      expect(response.status).toBe(200);
+    }
+    const limited = await post("/verify/resend", { email: "rate-limited@example.com" });
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBeTruthy();
+  });
+
   it("answers the auth API of Better Auth", async () => {
     const response = await SELF.fetch("http://example.com/api/auth/get-session");
     expect(response.status).toBe(200);

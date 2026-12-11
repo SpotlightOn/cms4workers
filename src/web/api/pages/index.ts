@@ -156,7 +156,7 @@ export const pagesApiCreateRoute: Route = {
   access: editorAccess,
   handler: async (c) => {
     const actor = actorOf(c);
-    const result = await createPage(c.env, readInput(await c.req.json().catch(() => ({}))), actor.id);
+    const result = await createPage(c.env, readInput(await c.req.json().catch(() => ({}))), actor);
     if (!result.ok) return saveError(result);
     return Response.json(result.page);
   },

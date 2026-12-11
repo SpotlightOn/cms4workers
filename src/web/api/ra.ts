@@ -2,9 +2,10 @@ export function readRange(value: string | undefined): { offset: number; limit: n
   if (!value) return { offset: 0, limit: 25 };
   try {
     const [start, end] = JSON.parse(value) as [number, number];
-    const offset = Number.isFinite(start) ? Math.max(0, Number(start)) : 0;
-    const limit = Number.isFinite(end) ? Math.max(0, Number(end) - offset + 1) : 25;
-    return { offset, limit: limit || 25 };
+    const offset = Number.isFinite(start) ? Math.max(0, Math.trunc(Number(start))) : 0;
+    const wanted = Number.isFinite(end) ? Math.trunc(Number(end)) - offset + 1 : 25;
+    const limit = Math.min(Math.max(wanted, 1), 100);
+    return { offset, limit };
   } catch {
     return { offset: 0, limit: 25 };
   }

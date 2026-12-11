@@ -138,6 +138,21 @@ describe("renderPage", () => {
     expect(signedIn).toContain("Ada Min");
   });
 
+  it("escapes the JSON-LD so a value cannot close its script element", () => {
+    const html = renderPage(
+      {
+        title: "T",
+        path: "/",
+        session: null,
+        jsonLd: { headline: "</script><script src=/evil.js>" },
+      },
+      <p />,
+    );
+    const jsonLd = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+    expect(jsonLd).not.toContain("</script");
+    expect(jsonLd).toContain("\\u003c/script");
+  });
+
   it("puts the breadcrumb above the content", () => {
     const html = renderPage(
       {

@@ -1,6 +1,7 @@
 import { env, SELF } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createD1Auth } from "../src/lib/auth/d1";
+import { createEntry } from "../src/web/admin/entries/backend";
 
 const password = "correct horse battery staple";
 
@@ -102,6 +103,7 @@ describe("the pages of the CMS", () => {
 
     const listRes = await get("/api/pages");
     expect(listRes.headers.get("content-range")).toMatch(/^pages /);
+    expect(listRes.headers.get("x-content-type-options")).toBe("nosniff");
     const list = (await listRes.json()) as { title: string }[];
     expect(list.some((p) => p.title === "My Site")).toBe(true);
   });
@@ -177,6 +179,54 @@ describe("the pages of the CMS", () => {
 
     const gone = await get(`/api/pages/${createdBody.id}`);
     expect(gone.status).toBe(404);
+  });
+
+  it("keeps an unpublished ancestor out of the breadcrumbs", async () => {
+    const parent = await postJson("/api/pages", {
+      title: "Secret Parent",
+      slug: "secret-parent",
+      content: puckContent([]),
+      published: false,
+    });
+    expect(parent.status).toBe(200);
+    const parentId = ((await parent.json()) as { id: number }).id;
+
+    const child = await postJson("/api/pages", {
+      title: "Visible Child",
+      slug: "visible-child",
+      parentId,
+      content: puckContent([]),
+      published: true,
+    });
+    expect(child.status).toBe(200);
+
+    const html = await (await get("/page/visible-child", false)).text();
+    expect(html).toContain("<h1>Visible Child</h1>");
+    expect(html).not.toContain("Secret Parent");
+  });
+
+  it("refuses a parent that belongs to another author", async () => {
+    const parent = await postJson("/api/pages", {
+      title: "Admin Parent",
+      slug: "admin-parent",
+      content: puckContent([]),
+      published: true,
+    });
+    expect(parent.status).toBe(200);
+    const parentId = ((await parent.json()) as { id: number }).id;
+
+    const result = await createEntry(
+      env,
+      { type: "page", title: "Intruder", slug: "intruder", published: false, parentId },
+      { id: "someone-else", isAdmin: false },
+    );
+    expect(result).toEqual({ ok: false, reason: "invalid-parent" });
+  });
+
+  it("answers a draft at every path with 404, not a canonical redirect", async () => {
+    const viaEntry = await get("/entry/page/draft-page", false);
+    expect(viaEntry.status).toBe(404);
+    expect(viaEntry.headers.get("location")).toBeNull();
   });
 
   it("renders the ChildPages block with thumbnails of published subpages", async () => {

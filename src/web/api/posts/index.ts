@@ -158,7 +158,7 @@ export const postsApi: Route[] = [
     access: editorAccess,
     handler: async (c) => {
       const actor = actorOf(c);
-      const result = await createEntry(c.env, readInput(await c.req.json().catch(() => ({}))), actor.id, actor.id);
+      const result = await createEntry(c.env, readInput(await c.req.json().catch(() => ({}))), actor, actor.id);
       if (!result.ok) return saveError(result);
       return Response.json(result.entry);
     },

@@ -180,10 +180,11 @@ async function validateParent(
   type: string,
   id: number | null,
   parentId: number | null,
+  actor?: EntryActor,
 ): Promise<SaveResult | null> {
   if (parentId == null) return null;
   const db = database(env);
-  const parent = (await db.select({ id: entry.id, type: entry.type }).from(entry).where(eq(entry.id, parentId)).limit(1))[0] ?? null;
+  const parent = (await db.select({ id: entry.id, type: entry.type }).from(entry).where(whereId(type, parentId, actor)).limit(1))[0] ?? null;
   if (!parent || parent.type !== type) return { ok: false, reason: "invalid-parent" };
   if (await wouldCreateCycle(env, type, id, parentId)) return { ok: false, reason: "cycle" };
   return null;
@@ -303,13 +304,13 @@ export async function saveRevision(env: AppEnv["Bindings"], row: EntryRow, autho
 export async function createEntry(
   env: AppEnv["Bindings"],
   input: EntryInput,
-  authorId?: string,
+  actor: EntryActor,
   revisionAuthorId?: string,
 ): Promise<SaveResult> {
   const db = database(env);
   const now = new Date();
   const parentId = normalizeParentId(input.parentId) ?? null;
-  const parentError = await validateParent(env, input.type, null, parentId);
+  const parentError = await validateParent(env, input.type, null, parentId, actor);
   if (parentError) return parentError;
   const data = { ...(input.data ?? {}), ...(input.content != null ? { body: input.content } : {}) };
   try {
@@ -330,7 +331,7 @@ export async function createEntry(
         ogImageId: input.ogImageId ?? null,
         createdAt: input.createdAt ?? now,
         modifiedAt: input.modifiedAt ?? now,
-        authorId: authorId ?? null,
+        authorId: actor.id,
         data: JSON.stringify(data),
       } as any)
       .returning();
@@ -339,7 +340,7 @@ export async function createEntry(
     if (Array.isArray(input.termIds)) await setAssignedTermIds(env, input.type, String(row.id), input.termIds);
     const e = toEntryRow(row);
     const withTerms = { ...e, termIds: await getAssignedTermIds(env, input.type, String(row.id)) };
-    await saveRevision(env, withTerms, revisionAuthorId ?? authorId ?? null);
+    await saveRevision(env, withTerms, revisionAuthorId ?? actor.id);
     return { ok: true, entry: withTerms };
   } catch {
     return { ok: false, reason: "slug-taken" };
@@ -358,7 +359,7 @@ export async function updateEntry(
   if (!existing) return { ok: false, reason: "slug-taken" };
   const parentId = normalizeParentId(input.parentId);
   const resolvedParentId = parentId === undefined ? (existing.parentId ?? null) : parentId;
-  const parentError = await validateParent(env, type, id, resolvedParentId);
+  const parentError = await validateParent(env, type, id, resolvedParentId, actor);
   if (parentError) return parentError;
   const data = { ...(input.data ?? {}), ...(input.content != null ? { body: input.content } : {}) };
   const weight = normalizeWeight(input.weight);
@@ -399,7 +400,7 @@ export async function deleteEntry(env: AppEnv["Bindings"], type: string, id: num
   const db = database(env);
   const existing = (await db.select({ parentId: entry.parentId }).from(entry).where(whereId(type, id, actor)).limit(1))[0] ?? null;
   if (!existing) return false;
-  await db.update(entry).set({ parentId: existing.parentId ?? null }).where(and(eq(entry.type, type), eq(entry.parentId, id)));
+  await db.update(entry).set({ parentId: existing.parentId ?? null }).where(and(eq(entry.type, type), eq(entry.parentId, id), scope(actor)));
   const deleted = await db.delete(entry).where(whereId(type, id, actor)).returning();
   if (deleted.length > 0) {
     await setAssignedTermIds(env, type, String(id), []);

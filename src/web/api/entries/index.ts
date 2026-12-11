@@ -195,7 +195,7 @@ export const entriesApi: Route[] = [
       const type = String((body as any)?.type ?? c.req.query("type") ?? "page").trim() || "page";
       const input = readInput(body, type);
       if (!input.title) return Response.json({ error: "Title is required." }, { status: 400 });
-      const result = await createEntry(c.env, input, actor.id, actor.id);
+      const result = await createEntry(c.env, input, actor, actor.id);
       if (!result.ok) return saveError(result, "That slug belongs to another entry of this type.");
       return Response.json(result.entry);
     },
