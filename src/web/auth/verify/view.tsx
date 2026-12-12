@@ -21,7 +21,7 @@ export function renderVerify(
   { email = "", error, notice, site }: VerifyMessages = {},
 ): string {
   return renderPage(
-    { title: `${site?.siteName ?? "celld-hono"} — Confirm`, path, styles: ["form.css", "form-message.css"], session, site },
+    { title: `${site?.siteName ?? "cms4workers"} — Confirm`, path, styles: ["form.css", "form-message.css"], session, site },
     <div class="card prose">
       <h1>Confirm your address</h1>
       <p>

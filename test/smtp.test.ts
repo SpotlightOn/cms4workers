@@ -86,7 +86,7 @@ describe("the SMTP session", () => {
       text: "Hello there.",
     });
 
-    expect(server.sent[0]).toBe("EHLO celld-hono\r\n");
+    expect(server.sent[0]).toBe("EHLO cms4workers\r\n");
     expect(server.sent).toContain("STARTTLS\r\n");
     expect(server.sent).toContain("[starttls]");
     expect(server.sent).toContain("AUTH LOGIN\r\n");

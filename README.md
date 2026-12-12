@@ -1,6 +1,6 @@
-# celld-hono
+# cms4workers
 
-Hono app for Cloudflare Workers (and celld) with D1 auth (Better Auth), a React Admin + Puck CMS, typed content entries, media, navigation, search, feeds, and SEO-aware public rendering.
+Hono CMS for Cloudflare Workers with D1 auth (Better Auth), a React Admin + Puck CMS, typed content entries, media, navigation, search, feeds, and SEO-aware public rendering.
 
 ![Screenshot](docs/screenshot.avif)
 
@@ -14,8 +14,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-- Local (Workers): `pnpm dev` → http://127.0.0.1:8787
-- Local (celld): `pnpm celld:dev` → http://127.0.0.1:9876
+- Local: `pnpm dev` → http://127.0.0.1:8787
 - Checks: `pnpm typecheck && pnpm test`
 
 ## Documentation

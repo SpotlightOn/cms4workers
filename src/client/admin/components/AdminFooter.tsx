@@ -30,7 +30,7 @@ export const AdminFooter = () => {
         fontSize: 12,
       }}
     >
-      <span style={{ color: "#e5e7eb" }}>celld-homo v{__APP_VERSION__}</span>
+      <span style={{ color: "#e5e7eb" }}>cms4workers v{__APP_VERSION__}</span>
       <span>
         {environment} · {host}
       </span>

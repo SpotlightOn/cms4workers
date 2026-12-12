@@ -23,7 +23,7 @@ Configured via `.dev.vars` (local) / secrets & vars (deployed): `BETTER_AUTH_SEC
 ## Verification & mail
 
 - Sign-up requires email verification (OTP flow via Better Auth email OTP plugin; app sends mail).
-- Unconfigured SMTP falls back to dev logging (useful locally; `celld dev --logs` to see output).
+- Unconfigured SMTP falls back to dev logging (useful locally; the dev server logs the mails).
 - Responses avoid leaking account existence details.
 
 ## Roles & permissions

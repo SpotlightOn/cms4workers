@@ -1,10 +1,9 @@
 /**
- * Password hashing that runs on every target.
+ * Password hashing.
  *
- * Better Auth hashes passwords with scrypt from `node:crypto`. Cloudflare
- * Workers has scrypt, but celld's `node:crypto` does not implement it and
- * throws. PBKDF2 through Web Crypto is native on both, so the app ships its
- * own hash and hands it to Better Auth through `emailAndPassword.password`.
+ * Better Auth hashes passwords with scrypt from `node:crypto`. The app ships
+ * its own PBKDF2 hash through Web Crypto and hands it to Better Auth through
+ * `emailAndPassword.password`; the hashes already stored keep verifying.
  */
 
 const hashName = "pbkdf2-sha256";

@@ -9,7 +9,7 @@ export interface SiteSettings {
 }
 
 export const defaultSettings: SiteSettings = {
-  siteName: "celld-hono",
+  siteName: "cms4workers",
   hierarchicalUrls: "false",
 };
 

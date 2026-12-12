@@ -51,7 +51,7 @@ export function createAuth({
     secret,
     ...(baseURL ? { baseURL } : {}),
     /** Name shown in emails and in the admin plugin. */
-    appName: "celld-hono",
+    appName: "cms4workers",
     /** Path the auth handler answers on. */
     basePath: "/api/auth",
     emailAndPassword: {

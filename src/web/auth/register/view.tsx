@@ -23,7 +23,7 @@ export function renderRegister(
 ): string {
   return renderPage(
     {
-      title: `${site?.siteName ?? "celld-hono"} — Register`,
+      title: `${site?.siteName ?? "cms4workers"} — Register`,
       path,
       styles: ["form.css", "form-message.css"],
       scripts: turnstileScripts(siteKey),

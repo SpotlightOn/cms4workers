@@ -13,12 +13,12 @@ export function renderHome(
   canonical?: string,
 ): string {
   return renderPage(
-    { title: `${site?.siteName ?? "celld-hono"} — Home`, description: `${site?.siteName ?? "celld-hono"} starter: a Hono app rendered in a Worker on Cloudflare.`, path, canonical, session, site },
+    { title: `${site?.siteName ?? "cms4workers"} — Home`, description: `${site?.siteName ?? "cms4workers"}: a Hono app rendered in a Worker on Cloudflare.`, path, canonical, session, site },
     <>
       <h1>Hello, world</h1>
       <div class="card prose">
-        <p>This is the celld-hono starter: a Hono app that renders its HTML in a
-        Worker and runs on Cloudflare, or on a celld fleet without changes.</p>
+        <p>This is cms4workers: a Hono app that renders its HTML in a Worker
+        and runs on Cloudflare.</p>
         <p>Pick a page from the header navigation to continue.</p>
         {session ? (
           <p>

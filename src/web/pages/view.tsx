@@ -115,7 +115,7 @@ export async function renderContentPage(
 
   return renderPage(
     {
-      title: `${notice ? `[Preview] ${content.title}` : content.title} — ${site?.siteName ?? "celld-hono"}`,
+      title: `${notice ? `[Preview] ${content.title}` : content.title} — ${site?.siteName ?? "cms4workers"}`,
       description: description || content.title,
       path,
       canonical,

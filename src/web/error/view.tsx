@@ -12,7 +12,7 @@ export function renderError(
   site?: SiteShell,
 ): string {
   const title = errorHeading(status);
-  const siteName = site?.siteName ?? "celld-hono";
+  const siteName = site?.siteName ?? "cms4workers";
   return renderPage(
     { title: `${siteName} — ${title}`, path, session, site },
     <>
