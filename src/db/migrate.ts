@@ -2,18 +2,18 @@
  * The schema of the project.
  *
  * The Worker applies the pending migrations itself, so a Worker that starts
- * against an empty database — a fresh celld development store, a new D1
+ * against an empty database — a fresh local development store, a new D1
  * database — serves the app instead of failing every query. The migrations are
- * recorded in the same table the Wrangler and celld CLIs use, so a database
- * that the Worker prepared is not migrated twice.
+ * recorded in the same table `cf d1 migrations apply` uses, so a database that
+ * the Worker prepared is not migrated twice.
  */
 
 import { migrations } from "./migrations";
 
-/** The table the Wrangler and celld CLIs record applied migrations in. */
+/** The table `cf d1 migrations apply` records applied migrations in. */
 const bookkeepingTable = "d1_migrations";
 
-/** The schema of the bookkeeping table, the same one Wrangler creates. */
+/** The schema of the bookkeeping table, the same one `cf d1 migrations apply` creates. */
 const bookkeepingSchema =
   `CREATE TABLE IF NOT EXISTS ${bookkeepingTable} (` +
   "id INTEGER PRIMARY KEY AUTOINCREMENT, " +

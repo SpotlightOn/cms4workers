@@ -6,7 +6,7 @@
  */
 
 export interface Migration {
-  /** The file name; the same name the Wrangler and celld CLIs record. */
+  /** The file name; the same name `cf d1 migrations apply` records. */
   name: string;
   /** The statements of the migration. */
   sql: string;

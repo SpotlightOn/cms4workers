@@ -3,12 +3,12 @@ import type { Auth, Session } from "./lib/auth";
 
 /**
  * Hono environment for every route module. `Bindings` mirrors the bindings that
- * `wrangler.jsonc` declares; `wrangler types` generates them into
- * `worker-configuration.d.ts`.
+ * `cloudflare.config.ts` declares; `cf workers types` generates them into
+ * `.cloudflare/types`.
  */
 export interface AppEnv {
   Bindings: Env & {
-    /** Better Auth signing secret; set it with `wrangler secret put`. */
+    /** Better Auth signing secret; set it with `cf workers secrets update`. */
     BETTER_AUTH_SECRET: string;
     /** Public origin of the deployment, for links and cookies. */
     BETTER_AUTH_URL?: string;

@@ -12,30 +12,25 @@ Compact operational notes for D1, R2, and KV data.
 
 ## Before changes
 
-- Identify target: local (`wrangler --local` / `.wrangler/state`), Cloudflare remote, or celld.
+- Identify target: local (`cf --local` / `.cloudflare/state`) or Cloudflare remote.
 - Record app version/migration level (latest expected: `0013_entry_revisions.sql`).
 - Prefer maintenance window for restore operations.
 
 ## D1
 
-### Cloudflare (Wrangler)
+### Cloudflare (cf)
 
-- Export/backup and import/restore using Wrangler D1 tooling appropriate to your environment/account (e.g. `wrangler d1 export DB --remote --output backup.sql` / `wrangler d1 execute DB --remote --file backup.sql` if supported by your installed Wrangler version). Verify exact subcommands/flags with `pnpm exec wrangler d1 --help`.
+- Export/backup and import/restore with the D1 tooling of `cf` (`cf d1 export` / `cf d1 raw <DATABASE_ID> --sql ...`). Check the exact subcommands and flags with `pnpm exec cf d1 --help`.
 - After restore, apply missing migrations if needed: `pnpm db:migrate:remote`.
 
 ### Local
 
-- Local state is under `.wrangler/state/...` for Wrangler dev/test contexts (paths may vary by tool/version). Back up by copying the relevant local D1 state while services are stopped.
+- Local state is under `.cloudflare/state/v3/...` for `cf dev` and the tests (paths may vary by tool/version). Back up by copying the relevant local D1 state while services are stopped.
 - Reapply migrations: `pnpm db:migrate`.
-
-### celld
-
-- Use celld D1 operations for the target bucket/environment (deployment docs use `celld d1 migrations apply DB . --bucket $CELLD_BUCKET`). For export/import, use the celld CLI capabilities available in your environment and verify with `celld d1 --help`.
-- After restore, apply migrations to target.
 
 ## R2 (`MEDIA_R2`)
 
-- Back up objects by syncing/copying bucket contents (Wrangler R2, S3-compatible tooling, or provider tools depending on target).
+- Back up objects by syncing/copying bucket contents (`cf r2 objects`, S3-compatible tooling, or provider tools depending on target).
 - Restore objects with original keys to preserve `media` references/URLs.
 - If keys change, update corresponding `media` records (and any stored references) consistently.
 

@@ -1,38 +1,16 @@
-import { readFile } from "node:fs/promises";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
-import { defineConfig, type Plugin } from "vitest/config";
-
-/**
- * Loads the assets of a page as text.
- *
- * The Worker gets them from the module rules of the bundler; Vite would
- * compile a stylesheet and hand out the path of a script, so the tests load
- * them the way the Worker does.
- */
-function rawAssets(): Plugin {
-  return {
-    name: "raw-assets",
-    enforce: "pre",
-    async load(id) {
-      if (!id.endsWith(".css") && !id.endsWith(".txt")) {
-        return null;
-      }
-      const content = await readFile(id.split("?")[0] ?? id, "utf8");
-      return `export default ${JSON.stringify(content)};`;
-    },
-  };
-}
+import { defineConfig } from "vitest/config";
 
 export default defineConfig(async () => {
-  // The migrations live next to the schema, in the folder Wrangler and celld read.
+  // The migrations live next to the schema, in the folder the Worker reads.
   const migrations = await readD1Migrations({ projectPath: ".", migrationsDir: "drizzle" });
 
   return {
     plugins: [
-      rawAssets(),
       cloudflareTest({
-        wrangler: { configPath: "./wrangler.jsonc" },
+        config: "./cloudflare.config.ts",
         miniflare: {
+          r2Buckets: ["MEDIA_R2"],
           bindings: {
             /** The sign-up secret; the tests never talk to a real deployment. */
             BETTER_AUTH_SECRET: "test-secret-for-the-vitest-run",
@@ -52,6 +30,8 @@ export default defineConfig(async () => {
       }),
     ],
     test: {
+      /** The Worker imports its stylesheet as text (`?raw`); Vitest stubs CSS unless it is on. */
+      css: true,
       setupFiles: ["./test/apply-migrations.ts"],
       /** The browser tests of the editor live in `e2e/` and run with Playwright. */
       include: ["test/**/*.test.{ts,tsx}"],

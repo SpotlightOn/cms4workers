@@ -15,7 +15,7 @@ pnpm build:client   # after client/admin changes
 
 | Symptom | Checks |
 | --- | --- |
-| Missing columns/tables, SQL errors (`no such table/column`) | Apply migrations (`pnpm db:migrate` / `pnpm db:migrate:remote` / celld equivalent); verify `d1_migrations` and latest `0013_entry_revisions.sql` |
+| Missing columns/tables, SQL errors (`no such table/column`) | Apply migrations (`pnpm db:migrate` / `pnpm db:migrate:remote`); verify `d1_migrations` and latest `0013_entry_revisions.sql` |
 | Revisions/SEO/scheduling fields not persisting | Confirm migration level and that API/client payloads include fields; check `src/db/migrations.ts` bundled |
 | Fresh local DB behavior differs | Runtime migration helper (`src/db/migrate.ts`) may apply pending bundled migrations when schema is uninitialized |
 
@@ -59,6 +59,5 @@ pnpm build:client   # after client/admin changes
 
 ## Deployment targets
 
-- **Cloudflare:** verify D1/R2/KV bindings and IDs, secrets/vars, remote migrations, `pnpm exec wrangler types` after config changes.
-- **celld:** supported Wrangler config subset, bucket/env vars, celld migration command; runtime/node-API differences may require project-specific compatibility paths.
+- **Cloudflare:** verify D1/R2/KV bindings and IDs, secrets/vars, remote migrations, `pnpm exec cf workers types` after config changes.
 - See `docs/deployment.md`, `docs/database.md`, `docs/auth.md`.
