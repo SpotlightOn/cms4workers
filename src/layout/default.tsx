@@ -63,13 +63,18 @@ export interface PageProps {
   site?: SiteShell;
 }
 
+/** JSON for a script element: `<` is escaped so no value can close the element. */
+function jsonLdHtml(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
 export function renderPage(
   { title, description, path, canonical, robots, ogImage, jsonLd, heading, styles = [], crumbs, assets = [], scripts = [], session, site }: PageProps,
   content: JSX.Element,
 ): string {
   const navItems = site?.navItems;
   const footerItems = site?.footerItems ?? [];
-  const siteName = site?.siteName ?? "celld-hono";
+  const siteName = site?.siteName ?? "cms4workers";
   const metaDescription = (description ?? "").trim() || siteName;
   const ogTitle = title;
   const document = (
@@ -89,7 +94,7 @@ export function renderPage(
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
         {ogImage ? <meta name="twitter:image" content={ogImage} /> : null}
-        {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /> : null}
+        {jsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} /> : null}
         <meta name="theme-color" content="#2f5bd7" />
         <link rel="alternate" type="application/rss+xml" title={`${siteName} feed`} href="/feed.xml" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

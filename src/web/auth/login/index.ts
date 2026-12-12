@@ -5,6 +5,7 @@
 import { getAuth, sessionOf } from "../../../lib/auth/context";
 import { sendCode } from "../../../lib/auth/code";
 import { redirectWithCookies } from "../../../lib/auth/redirect";
+import { checkRateLimit, rateLimitKey } from "../../../lib/rate-limit";
 import type { Route } from "../../route";
 import { loadSiteShell } from "../../../lib/site-menus";
 import { signIn } from "./backend";
@@ -27,6 +28,22 @@ export const loginSubmitRoute: Route = {
     const form = await c.req.parseBody();
     const email = String(form.email ?? "");
     const password = String(form.password ?? "");
+    const rate = await checkRateLimit(
+      c.env,
+      rateLimitKey("login", JSON.stringify([c.req.header("cf-connecting-ip") ?? "unknown", email.trim().toLowerCase()])),
+      { limit: 10, windowSeconds: 600 },
+    );
+    if (!rate.allowed) {
+      const menus = await loadSiteShell(c.env);
+      return c.html(
+        renderLogin(c.req.path, sessionOf(c), {
+          error: "Too many sign-in attempts. Please wait and try again.",
+          site: menus,
+        }),
+        429,
+        { "Retry-After": String(rate.retryAfter) },
+      );
+    }
     const auth = await getAuth(c);
     const result = await signIn(auth, email, password, c.req.raw.headers);
 

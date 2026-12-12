@@ -39,15 +39,21 @@ app.all("/api/auth/*", authHandler);
 app.use("*", sessionMiddleware);
 
 /**
- * Default cache and security headers. Authenticated pages stay private; public
- * pages revalidate so user-specific chrome is never served stale.
+ * Default cache and security headers. They are applied after the handler so
+ * that a raw `Response` return gets them too; a route that set its own header
+ * keeps it.
  */
 app.use("*", async (c, next) => {
-  const session = c.get("session");
-  c.header("Cache-Control", session ? "private, no-cache" : "public, max-age=0, must-revalidate");
-  c.header("X-Content-Type-Options", "nosniff");
-  c.header("Referrer-Policy", "strict-origin-when-cross-origin");
-  await next();
+  try {
+    await next();
+  } finally {
+    const headers = c.res.headers;
+    if (!headers.has("Cache-Control")) {
+      headers.set("Cache-Control", c.get("session") ? "private, no-cache" : "public, max-age=0, must-revalidate");
+    }
+    if (!headers.has("X-Content-Type-Options")) headers.set("X-Content-Type-Options", "nosniff");
+    if (!headers.has("Referrer-Policy")) headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  }
 });
 
 /** Sets the content security policy of the pages. */

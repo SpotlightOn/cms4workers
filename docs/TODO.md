@@ -52,7 +52,8 @@ Roadmap to a stable, flexible CMS baseline. Grouped by area; keep items small an
 
 ## Security, quality, ops
 - [x] **Rate limiting (baseline):** contact/form submits and `POST /api/auth/*` (D1 fixed-window, 429 + Retry-After on covered routes); current limits/windows documented in `docs/auth.md`.
-- [ ] **Rate limiting coverage:** review and extend to other abuse-prone/sensitive endpoint classes as needed; tune limits per class.
+- [ ] **Rate limiting coverage:** review and extend to other abuse-prone/sensitive endpoint classes as needed; tune limits per class. Auth pages `/login`, `/verify` and `/verify/resend` are limited.
+- [ ] **Deployment hardening:** HSTS at the edge; log the OTP only in development; grant the admin role after verification; pin the CI actions and `wrangler`.
 - [ ] **Accessibility:** full pass — focus order/visibility, labels and error announcements, keyboard navigation (menus/dialogs), contrast, semantics in public pages and admin/Puck previews. Baseline improvements added: global `:focus-visible` outline, live status/alert regions for contact/form messages, submenu toggle label updates on open/close.
 - [ ] **i18n preparation (single language now):** centralize UI strings/messages, keep content/code language rules, structure for future locales without multilingual content model. Baseline: `src/lib/ui-strings.ts` added and key public strings (layout, search, contact/form) migrated.
 - [ ] **API hardening:** consistent validation/error shapes, stricter per-field rules across APIs, ownership/permission checks audited.

@@ -1,6 +1,7 @@
 import { getAuth, sessionOf } from "../../../lib/auth/context";
 import { sendCode } from "../../../lib/auth/code";
 import { redirectWithCookies } from "../../../lib/auth/redirect";
+import { checkRateLimit, rateLimitKey } from "../../../lib/rate-limit";
 import type { Route } from "../../route";
 import { loadSiteShell } from "../../../lib/site-menus";
 import { renderVerify } from "./view";
@@ -29,6 +30,23 @@ export const verifySubmitRoute: Route = {
     const form = await c.req.parseBody();
     const email = String(form.email ?? "");
     const otp = String(form.otp ?? "");
+    const rate = await checkRateLimit(
+      c.env,
+      rateLimitKey("verify", JSON.stringify([c.req.header("cf-connecting-ip") ?? "unknown", email.trim().toLowerCase()])),
+      { limit: 10, windowSeconds: 600 },
+    );
+    if (!rate.allowed) {
+      const menus = await loadSiteShell(c.env);
+      return c.html(
+        renderVerify(c.req.path, sessionOf(c), {
+          email,
+          error: "Too many attempts. Please wait and try again.",
+          site: menus,
+        }),
+        429,
+        { "Retry-After": String(rate.retryAfter) },
+      );
+    }
     const auth = await getAuth(c);
     try {
       const { headers } = await auth.api.verifyEmailOTP({
@@ -58,6 +76,23 @@ export const verifyResendRoute: Route = {
   handler: async (c) => {
     const form = await c.req.parseBody();
     const email = String(form.email ?? "");
+    const rate = await checkRateLimit(
+      c.env,
+      rateLimitKey("verify-resend", c.req.header("cf-connecting-ip")),
+      { limit: 3, windowSeconds: 600 },
+    );
+    if (!rate.allowed) {
+      const menus = await loadSiteShell(c.env);
+      return c.html(
+        renderVerify(c.req.path, sessionOf(c), {
+          email,
+          error: "Too many requests. Please wait and try again.",
+          site: menus,
+        }),
+        429,
+        { "Retry-After": String(rate.retryAfter) },
+      );
+    }
     const auth = await getAuth(c);
     await auth.api.sendVerificationOTP({
       body: { email, type: "email-verification" },

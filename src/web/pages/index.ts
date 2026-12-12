@@ -69,6 +69,7 @@ async function buildCrumbs(
   if (row.parentId != null) {
     const ancestors = await getEntryAncestors(c.env, { id: row.id, type: row.type, parentId: row.parentId ?? null });
     for (const ancestor of ancestors) {
+      if (!isPublicEntry(ancestor)) continue;
       crumbs.push({ label: ancestor.title, href: await canonicalEntryPath(c.env, ancestor) });
     }
   }
@@ -129,6 +130,8 @@ async function resolveAndRender(
     found = await findEntryBySlug(c.env, type, segments[segments.length - 1]!);
   }
   if (!found) return c.notFound();
+  // A draft answers like a missing page: no canonical redirect reveals it.
+  if (!isPublicEntry(found as any)) return c.notFound();
 
   // home page: redirect configured home page URL(s) to /
   if (opts?.redirectHome && type === "page") {
@@ -192,7 +195,7 @@ export const genericEntryRoute: Route = {
       const found = segments.length > 1
         ? await resolveEntryByPath(c.env, "page", segments)
         : await findEntryBySlug(c.env, "page", segments[0]!);
-      if (!found) return c.notFound();
+      if (!found || !isPublicEntry(found)) return c.notFound();
       const canonical = (await isHierarchicalUrls(c.env))
         ? hierarchicalEntryPath("page", await getEntryPath(c.env, found))
         : flatEntryPath("page", found.slug);
@@ -204,7 +207,7 @@ export const genericEntryRoute: Route = {
       const found = segments.length > 1
         ? await resolveEntryByPath(c.env, "post", segments)
         : await findEntryBySlug(c.env, "post", segments[0]!);
-      if (!found) return c.notFound();
+      if (!found || !isPublicEntry(found)) return c.notFound();
       const canonical = (await isHierarchicalUrls(c.env))
         ? hierarchicalEntryPath("post", await getEntryPath(c.env, found))
         : flatEntryPath("post", found.slug);

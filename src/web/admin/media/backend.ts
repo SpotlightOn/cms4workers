@@ -114,7 +114,9 @@ export async function findMediaFile(
   env: AppEnv["Bindings"],
   key: string,
 ): Promise<{ file: R2ObjectBody; row: MediaRow } | null> {
-  const file = await env.MEDIA_R2.get(key);
+  const bucket = env.MEDIA_R2;
+  if (!bucket) return null;
+  const file = await bucket.get(key);
   if (!file) {
     return null;
   }
@@ -133,6 +135,9 @@ function clampFocal(value: unknown): number | null {
   return Math.max(0, Math.min(1, n));
 }
 
+/** The largest file the media library accepts. */
+export const maxMediaUploadBytes = 10 * 1024 * 1024;
+
 /** Stores an upload in R2 and its metadata in D1. */
 export async function uploadMedia(
   env: AppEnv["Bindings"],
@@ -140,9 +145,13 @@ export async function uploadMedia(
   meta: { alt?: string; caption?: string; credit?: string; focalX?: unknown; focalY?: unknown } = {},
   termIds: number[] = [],
 ): Promise<{ id: string; url: string; alt: string; termIds: number[] }> {
+  const bucket = env.MEDIA_R2;
+  if (!bucket) {
+    throw new Error("Media storage is not configured: MEDIA_R2 binding is missing.");
+  }
   const key = `${crypto.randomUUID()}_${upload.name || "upload"}`;
   const body = await upload.arrayBuffer();
-  await env.MEDIA_R2.put(key, body, {
+  await bucket.put(key, body, {
     httpMetadata: { contentType: upload.type || "application/octet-stream" },
   });
   const url = `/media/file/${encodeURIComponent(key)}`;
@@ -208,7 +217,7 @@ export async function deleteMedia(env: AppEnv["Bindings"], id: string): Promise<
   if (!row) {
     return false;
   }
-  await env.MEDIA_R2.delete(row.r2Key);
+  if (env.MEDIA_R2) await env.MEDIA_R2.delete(row.r2Key);
   await db.delete(media).where(eq(media.id, id));
   await setAssignedTermIds(env, "media", id, []);
   return true;

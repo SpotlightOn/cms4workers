@@ -20,10 +20,21 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "frame-ancestors 'none'",
 ].join("; ");
 
-/** Sets the content security policy header on responses. */
+/**
+ * Sets the content security policy header on responses.
+ *
+ * The header goes on after the handler, so a response the route created
+ * itself gets it as well; a route that set its own policy keeps it.
+ */
 export const cspMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
-  c.header("Content-Security-Policy", csp);
-  await next();
+  try {
+    await next();
+  } finally {
+    if (!c.res.headers.has("Content-Security-Policy")) {
+      c.res.headers.set("Content-Security-Policy", csp);
+    }
+  }
 };

@@ -1,6 +1,6 @@
 import { editorAccess } from "../../../lib/auth/access";
 import type { Route } from "../../route";
-import { deleteMedia, findMedia, parseTermIds, queryMedia, uploadMedia, updateMedia } from "../../admin/media/backend";
+import { deleteMedia, findMedia, maxMediaUploadBytes, parseTermIds, queryMedia, uploadMedia, updateMedia } from "../../admin/media/backend";
 import { dataResponse, readFilter, readRange, readSort } from "../ra";
 
 export const mediaApi: Route[] = [
@@ -42,6 +42,9 @@ export const mediaApi: Route[] = [
       const file = body.file;
       if (!(file instanceof File) || file.size === 0) {
         return Response.json({ error: "No file received." }, { status: 400 });
+      }
+      if (file.size > maxMediaUploadBytes) {
+        return Response.json({ error: "The file is larger than 10 MB." }, { status: 413 });
       }
       const termIds = parseTermIds(body.termIds) ?? [];
       const stored = await uploadMedia(
