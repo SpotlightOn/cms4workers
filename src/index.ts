@@ -1,2 +1,2 @@
-/** Worker entry point referenced by `main` in wrangler.jsonc. */
+/** Worker entry point referenced by `entrypoint` in `cloudflare.config.ts`. */
 export { default } from "./app";

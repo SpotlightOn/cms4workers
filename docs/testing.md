@@ -11,7 +11,7 @@ pnpm test
 
 - `SELF.fetch` exercises the app, routing, middleware, and bindings.
 - Migrations are applied in test setup (`test/apply-migrations.ts`).
-- Test config derives bindings from Wrangler config and sets test env/secrets.
+- Test config derives bindings from `cloudflare.config.ts` and sets test env/secrets.
 
 Coverage areas include routes/layout, auth, contact/turnstile, SMTP, content/pages APIs and rendering behavior.
 

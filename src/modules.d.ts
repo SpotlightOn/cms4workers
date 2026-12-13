@@ -1,12 +1,14 @@
 /**
- * The stylesheets of a page are loaded as text by the module rules of the
- * bundler, so the Worker can serve them. The generated types of the runtime
- * declare the other text modules; this one is the project's own.
+ * The stylesheet and the script of a page are loaded as text with `?raw`, so
+ * the Worker can serve them itself.
  */
-declare module "*.css" {
+declare module "*?raw" {
   const content: string;
   export default content;
 }
+
+/** Stylesheets of the client bundle; they are imported for their side effect. */
+declare module "*.css";
 
 /** Injected from package.json by scripts/build-client.ts. */
 declare const __APP_VERSION__: string;

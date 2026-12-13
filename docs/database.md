@@ -14,18 +14,18 @@ Key entry/media fields (current): hierarchy (`parent_id`, `weight`), SEO/schedul
 
 ```sh
 pnpm db:generate     # generate SQL in drizzle/ and bundle src/db/migrations.ts
-pnpm db:migrate      # wrangler d1 migrations apply DB --local
+pnpm db:migrate      # cf d1 migrations apply <DB_ID> --local --dir drizzle
 pnpm db:migrate:remote
 ```
 
-- Source of truth for SQL: `drizzle/*.sql` (Wrangler/celld apply from `migrations_dir: "drizzle"`).
+- Source of truth for SQL: `drizzle/*.sql` (`cf d1 migrations apply --dir drizzle`).
 - `src/db/migrations.ts` is bundled from `drizzle/*.sql` by `scripts/build-migrations.ts` so the Worker can apply pending migrations at runtime when needed.
-- Apply to all targets (local, remote Cloudflare, celld fleet). Current schema includes migrations through `0013_entry_revisions.sql`.
+- Apply to all targets (local and remote Cloudflare D1). Current schema includes migrations through `0013_entry_revisions.sql`.
 
 ## Runtime migration behavior
 
-`src/db/migrate.ts` can apply pending migrations when a database has no schema yet (useful for fresh local/celld dev stores). Statements are split/executed safely for D1; applied migrations are recorded in `d1_migrations` to avoid reapplying.
+`src/db/migrate.ts` can apply pending migrations when a database has no schema yet (useful for fresh local dev stores). Statements are split/executed safely for D1; applied migrations are recorded in `d1_migrations` to avoid reapplying.
 
 ## Binding
 
-`wrangler.jsonc` declares D1 binding `DB` with `migrations_dir: "drizzle"`. Replace placeholder `database_id` for deployed Cloudflare databases. Keep `wrangler.jsonc` compatible with celld deploy constraints.
+`cloudflare.config.ts` declares D1 binding `DB` with database name and id. `cf d1 migrations apply` reads the SQL from `--dir drizzle`.

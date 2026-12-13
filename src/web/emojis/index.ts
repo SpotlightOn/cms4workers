@@ -9,8 +9,8 @@ import { sessionOf } from "../../lib/auth/context";
 import type { Route } from "../route";
 import { loadSiteShell } from "../../lib/site-menus";
 import { assets, path } from "./paths";
-import style from "./style.css";
-import script from "./script.txt";
+import style from "./style.css?raw";
+import script from "./script.txt?raw";
 import { renderEmojis } from "./view";
 
 /** `/hi` — the emoji list. */

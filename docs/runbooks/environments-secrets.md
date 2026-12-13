@@ -2,16 +2,16 @@
 
 ## Local development
 
-- Copy `.dev.vars.example` to `.dev.vars` (gitignored). Wrangler and celld read `.dev.vars`.
+- Copy `.dev.vars.example` to `.dev.vars` (gitignored). `cf dev` reads `.dev.vars`.
 - Generate auth secret: `pnpm auth:secret` → set `BETTER_AUTH_SECRET`.
-- Without SMTP config, auth/contact mails go to dev logs (no real delivery); use `celld dev --logs` when running under celld if needed.
+- Without SMTP config, auth/contact mails go to dev logs (no real delivery).
 - Turnstile test keys in `.dev.vars.example` always pass (development/testing).
 
-## Bindings (`wrangler.jsonc`)
+## Bindings (`cloudflare.config.ts`)
 
 | Binding | Type | Purpose |
 | --- | --- | --- |
-| `DB` | D1 | Application/auth data (`migrations_dir: drizzle`) |
+| `DB` | D1 | Application/auth data (`--dir drizzle`) |
 | `MEDIA_R2` | R2 | Media file storage |
 | `SETTINGS` | KV | Site settings (home, hierarchical URLs, site name, etc.) |
 
@@ -32,17 +32,10 @@ Replace placeholder `database_id`, R2 bucket name/id, and KV namespace id for de
 
 ## Cloudflare
 
-- Configure bindings in `wrangler.jsonc`.
-- Set secrets: `wrangler secret put <NAME>` (and vars as appropriate).
-- After config changes: `pnpm exec wrangler types`.
+- Configure bindings in `cloudflare.config.ts`.
+- Set secrets: `cf workers secrets update <NAME> --worker celld-cms` (and vars as appropriate).
+- After config changes: `pnpm exec cf workers types`.
 - Deploy flow: `pnpm db:migrate:remote` → `pnpm deploy`.
-
-## celld
-
-- Provide deployment env as required (`CELLD_BUCKET`, `S3_ENDPOINT`, `AWS_REGION`, etc.).
-- Deploy: `pnpm celld:deploy`.
-- Apply migrations: `celld d1 migrations apply DB . --bucket $CELLD_BUCKET`.
-- Keep `wrangler.jsonc` compatible with celld deploy key subset.
 
 ## Safety
 

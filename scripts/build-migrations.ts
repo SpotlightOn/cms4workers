@@ -1,8 +1,8 @@
 /**
  * Builds the migration module the Worker bundles.
  *
- * The SQL files in `drizzle/` are the source of truth: Wrangler and celld
- * apply them from that directory, and the Worker applies the same statements
+ * The SQL files in `drizzle/` are the source of truth: `cf d1 migrations apply`
+ * applies them from that directory, and the Worker applies the same statements
  * from the module this script writes. Run it through `pnpm db:generate`.
  */
 
@@ -13,7 +13,7 @@ const projectPath = path.join(import.meta.dirname, "..");
 const migrationsDir = path.join(projectPath, "drizzle");
 const outputFile = path.join(projectPath, "src", "db", "migrations.ts");
 
-/** The number a migration name starts with; Wrangler orders by it. */
+/** The number a migration name starts with; `cf d1 migrations apply` orders by it. */
 function orderOf(name: string): number {
   const match = /^(\d+)/.exec(name);
   return match ? Number.parseInt(match[1] ?? "0", 10) : Number.MAX_SAFE_INTEGER;
@@ -43,7 +43,7 @@ const module = `/**
  */
 
 export interface Migration {
-  /** The file name; the same name the Wrangler and celld CLIs record. */
+  /** The file name; the same name \`cf d1 migrations apply\` records. */
   name: string;
   /** The statements of the migration. */
   sql: string;
