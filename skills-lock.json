@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "durable-objects": {
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "659669f02a6e1b37020b799be0f71e3fecc7b5111f3f406d9f844a0a21994113",
+      "skillPath": "skills/durable-objects/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "workers-best-practices": {
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "7f941bbc549454872a4c7c261bf75a1ef7aaa69666bc85cec91e97cf40c11cc6",
+      "skillPath": "skills/workers-best-practices/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "workers-development": {
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "a5b7dd748116d8b83db7d198867badcdde53c9eb13bf884c7557d40d0c965e38",
+      "skillPath": "skills/workers-development/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "workers-profiling": {
+      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      "computedHash": "3a7b8b1c2cfa19b293a8f55967dab217481cc04eb0dffe4b99e90df879529850",
+      "skillPath": "skills/workers-profiling/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
