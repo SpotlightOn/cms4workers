@@ -1,6 +1,18 @@
 # cms4workers
 
-Hono CMS for Cloudflare Workers with D1 auth (Better Auth), a React Admin + Puck CMS, typed content entries, media, navigation, search, feeds, and SEO-aware public rendering.
+[![Deploy][deploy-badge]][deploy-link]
+[![Check][check-badge]][check-link]
+[![Test][test-badge]][test-link]
+[![CodeQL][codeql-badge]][codeql-link]
+[![Socket][socket-badge]][socket-link]
+[![License: MIT][license-badge]][license-link]
+
+[![Cloudflare Workers][workers-badge]][workers-link]
+[![React][react-badge]][react-link]
+[![Vite][vite-badge]][vite-link]
+[![TypeScript][typescript-badge]][typescript-link]
+
+CMS for Cloudflare Workers unsing [hono framework}(https://hono.dev/) with D1 auth (Better Auth), a React Admin + Puck CMS, typed content entries, media, navigation, search, feeds, and SEO-aware public rendering.
 
 ![Screenshot](docs/screenshot.avif)
 
@@ -29,3 +41,28 @@ pnpm dev
 | Testing | [docs/testing.md](docs/testing.md) |
 | Runbooks | [docs/runbooks/](docs/runbooks/) |
 | Roadmap / backlog | [docs/TODO.md](docs/TODO.md) |
+
+## License
+
+MIT – see [LICENSE](LICENSE).
+
+[deploy-badge]: https://github.com/SpotlightOn/cms4workers/actions/workflows/deploy.yml/badge.svg?branch=main
+[deploy-link]: https://github.com/SpotlightOn/cms4workers/actions/workflows/deploy.yml
+[check-badge]: https://github.com/SpotlightOn/cms4workers/actions/workflows/check.yml/badge.svg?branch=main
+[check-link]: https://github.com/SpotlightOn/cms4workers/actions/workflows/check.yml
+[test-badge]: https://github.com/SpotlightOn/cms4workers/actions/workflows/test.yml/badge.svg?branch=main
+[test-link]: https://github.com/SpotlightOn/cms4workers/actions/workflows/test.yml
+[codeql-badge]: https://github.com/SpotlightOn/cms4workers/actions/workflows/codeql.yml/badge.svg?branch=main
+[codeql-link]: https://github.com/SpotlightOn/cms4workers/actions/workflows/codeql.yml
+[socket-badge]: https://github.com/SpotlightOn/cms4workers/actions/workflows/socket.yml/badge.svg?branch=main
+[socket-link]: https://github.com/SpotlightOn/cms4workers/actions/workflows/socket.yml
+[license-badge]: https://img.shields.io/badge/license-MIT-blue.svg
+[license-link]: #license
+[workers-badge]: https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white
+[workers-link]: https://workers.cloudflare.com/
+[react-badge]: https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black
+[react-link]: https://react.dev/
+[vite-badge]: https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white
+[vite-link]: https://vite.dev/
+[typescript-badge]: https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white
+[typescript-link]: https://www.typescriptlang.org/
