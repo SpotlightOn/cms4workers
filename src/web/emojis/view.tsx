@@ -31,7 +31,7 @@ export function renderEmojis(
   const total = emojiGroups.reduce((sum, group) => sum + group.emojis.length, 0);
   return renderPage(
     {
-      title: `${site?.siteName ?? "celld-hono"} — Emojis`,
+      title: `${site?.siteName ?? "cms4workers"} — Emojis`,
       path,
       assets,
       session,

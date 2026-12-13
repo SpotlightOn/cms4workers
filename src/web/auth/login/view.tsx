@@ -21,7 +21,7 @@ export function renderLogin(
   { error, unconfirmed, noCode, site }: LoginMessages = {},
 ): string {
   return renderPage(
-    { title: `${site?.siteName ?? "celld-hono"} — Sign in`, path, styles: ["form.css", "form-message.css"], session, site },
+    { title: `${site?.siteName ?? "cms4workers"} — Sign in`, path, styles: ["form.css", "form-message.css"], session, site },
     <div class="card prose">
       <h1>Sign in</h1>
       {error ? <p class="form-message form-message--error">{error}</p> : null}

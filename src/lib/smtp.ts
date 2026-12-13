@@ -2,9 +2,8 @@
  * A small SMTP client.
  *
  * A Worker cannot open a socket to a mail server with the Node APIs, but
- * `cloudflare:sockets` opens a TCP connection — and celld implements the same
- * API. The client speaks enough SMTP for a submission: EHLO, STARTTLS, AUTH
- * LOGIN and the message itself.
+ * `cloudflare:sockets` opens a TCP connection. The client speaks enough SMTP
+ * for a submission: EHLO, STARTTLS, AUTH LOGIN and the message itself.
  */
 
 import { connect } from "cloudflare:sockets";
@@ -46,7 +45,7 @@ export interface SmtpTransport {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 /** The name the client greets the server with. */
-const clientName = "celld-hono";
+const clientName = "cms4workers";
 
 /** The connection to the mail server, over TCP. */
 class SocketTransport implements SmtpTransport {

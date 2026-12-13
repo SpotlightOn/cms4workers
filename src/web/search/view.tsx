@@ -16,7 +16,7 @@ export function renderSearchPage(
   results: SearchResult[],
   canonical?: string,
 ): string {
-  const siteName = site?.siteName ?? "celld-hono";
+  const siteName = site?.siteName ?? "cms4workers";
   const q = query.trim();
   const title = q ? `${ui.search.title}: ${q} — ${siteName}` : `${ui.search.title} — ${siteName}`;
   return renderPage(

@@ -9,7 +9,7 @@ export function renderNotFound(
   session: Session | null,
   site?: SiteShell,
 ): string {
-  const siteName = site?.siteName ?? "celld-hono";
+  const siteName = site?.siteName ?? "cms4workers";
   return renderPage(
     { title: `${siteName} — Page not found`, path, session, site },
     <>

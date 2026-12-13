@@ -18,7 +18,7 @@ export function renderAccount(
 ): string {
   const name = options.name ?? session.user.name ?? "";
   return renderPage(
-    { title: `${site?.siteName ?? "celld-hono"} — Profile`, path, session, site },
+    { title: `${site?.siteName ?? "cms4workers"} — Profile`, path, session, site },
     <div class="card prose">
       <h1>Profile</h1>
       {options.saved ? <p class="form__message form__message--success">Profile updated.</p> : null}

@@ -7,7 +7,7 @@ import { renderError } from "./view";
 
 /** The page for a request that failed. */
 export async function errorHandler(error: Error, c: Context<AppEnv>): Promise<Response> {
-  const menus = await loadSiteShell(c.env).catch(() => ({ navItems: [], footerItems: [], siteName: "celld-hono" }));
+  const menus = await loadSiteShell(c.env).catch(() => ({ navItems: [], footerItems: [], siteName: "cms4workers" }));
   if (error instanceof HTTPException) {
     return c.html(
       renderError(error.status, error.message, c.req.path, sessionOf(c), menus),
