@@ -18,13 +18,14 @@ jobs:
       - uses: actions/checkout@v7
 
       # One step for pnpm and Node.js: installs the latest pnpm 12 (the major
-      # that wrote pnpm-lock.yaml), puts Node.js from .nvmrc on PATH, restores
+      # that wrote pnpm-lock.yaml), puts the Node.js from .nvmrc on PATH, restores
       # the pnpm store keyed on the lockfile, and runs the install itself.
       # `require-lockfile` makes that install `--frozen-lockfile`, so a stale
       # or missing lockfile fails here instead of resolving fresh versions.
       - uses: pnpm/setup@v3
         with:
           version: ^12.0.0
+          node-version-file: ".nvmrc"
           cache: true
           require-lockfile: true
 
